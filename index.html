@@ -84,6 +84,54 @@
   td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top;}
   .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:800;color:#fff;margin:1px 3px 1px 0;}
   .ok{color:var(--hh);font-weight:800;} .wait{color:#A6640C;font-weight:800;}
+  /* ---- Hen House-style shell: sidebar, category tabs, card grid, order panel ---- */
+  :root{--walnut:#4A3426;}
+  .shell{display:flex;min-height:100%;}
+  .side{width:190px;background:var(--walnut);color:#fff;flex-shrink:0;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;}
+  .side .logo{text-align:center;padding:18px 10px 14px;border-bottom:1px solid rgba(255,255,255,.15);}
+  .side .logo .t{font-family:'Libre Baskerville',serif;font-size:14px;letter-spacing:.06em;text-transform:uppercase;line-height:1.35;}
+  .side .logo .s{font-size:9.5px;letter-spacing:.12em;margin-top:6px;text-transform:uppercase;font-weight:800;}
+  .navbtn{display:flex;gap:10px;align-items:center;padding:13px 18px;color:#fff;background:transparent;font-weight:700;width:100%;text-align:left;font-size:15px;}
+  .navbtn.on{background:rgba(255,255,255,.15);}
+  .mainarea{flex:1;min-width:0;display:flex;flex-direction:column;}
+  .reg{display:flex;flex:1;min-height:0;}
+  .prodcol{flex:1;min-width:0;display:flex;flex-direction:column;height:100vh;}
+  .cattabs{display:flex;gap:8px;overflow-x:auto;padding:10px 12px;background:#F0EBE0;flex-shrink:0;}
+  .ctab{white-space:nowrap;padding:7px 14px;border-radius:999px;background:#E6DECE;color:#5A4D3D;font-weight:700;font-size:13.5px;}
+  .ctab.on{background:var(--walnut);color:#fff;}
+  .sortbar{display:flex;gap:6px;padding:8px 12px;align-items:center;border-bottom:1.5px solid var(--line);background:#F7F2E8;flex-wrap:wrap;flex-shrink:0;}
+  .sbtn{padding:4px 10px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-size:12px;font-weight:700;color:var(--soft);}
+  .sbtn.on{background:var(--walnut);color:#fff;border-color:var(--walnut);}
+  .sortbar .sp{flex:1;}
+  .sortbar input{width:200px;padding:5px 10px;font-size:13px;border-radius:999px;}
+  .pgrid{flex:1;overflow:auto;padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;align-content:start;}
+  .card{background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:16px 10px 12px;text-align:center;position:relative;overflow:hidden;min-height:122px;transition:transform .06s;}
+  .card:active{transform:scale(.98);}
+  .card::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:var(--bc);}
+  .card .em{font-size:26px;line-height:1;}
+  .card .nm{font-weight:700;font-size:13.5px;margin-top:6px;color:var(--ink);}
+  .card .pr{font-weight:800;font-size:15px;color:var(--bc);margin-top:3px;}
+  .card .tags{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin-top:5px;}
+  .card .bt{font-size:9.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#fff;background:var(--bc);padding:2px 7px;border-radius:5px;}
+  .card .tx{font-size:9.5px;font-weight:800;color:#C47A0F;background:#FFF4D6;padding:2px 6px;border-radius:5px;}
+  .card .lw{font-size:9.5px;font-weight:800;color:var(--red);background:var(--red-lt);padding:2px 6px;border-radius:5px;}
+  .card.out{opacity:.5;}
+  .ordercol{width:360px;flex-shrink:0;border-left:1.5px solid var(--line);background:#fff;height:100vh;position:sticky;top:0;display:flex;flex-direction:column;}
+  .ordercol .oh{padding:14px 16px;border-bottom:1.5px solid var(--line);font-weight:800;font-size:15px;}
+  .ordercol .ob{flex:1;overflow:auto;padding:12px;}
+  .ordercol .of{padding:12px 16px;border-top:1.5px solid var(--line);}
+  @media (max-width:900px){
+    .shell{flex-direction:column;}
+    .side{width:100%;height:auto;position:sticky;flex-direction:row;align-items:center;z-index:30;}
+    .side .logo{border:none;padding:8px 12px;text-align:left;}
+    .side .logo .s{display:none;}
+    .side nav{display:flex;margin-left:auto;}
+    .navbtn{padding:10px 12px;font-size:14px;}
+    .reg{flex-direction:column;}
+    .prodcol{height:auto;}
+    .pgrid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));}
+    .ordercol{width:100%;height:auto;position:static;border-left:none;border-top:1.5px solid var(--line);}
+  }
   .settle{border-radius:12px;padding:14px;background:var(--cream);border:1.5px dashed var(--gold);font-weight:700;}
 </style>
 </head>
@@ -378,17 +426,18 @@ function useCatalog() {
 /* ================================================================
    UI
    ================================================================ */
-function Header({ tab, setTab }) {
+function Sidebar({ tab, setTab }) {
   return (
-    <div className="hdr">
-      <div className="brandmark">The Hodgepodgery<small>
-        <span style={{ color: BRANDS.hh.color }}>Hen House &amp; Co</span> · <span style={{ color: BRANDS.tt.color }}>Timber &amp; Twine</span>
-      </small></div>
-      <div className="tabs">
-        {[["pos", "Register"], ["sales", "Sales"], ["setup", "Setup"]].map(([k, l]) => (
-          <button key={k} className={"tab" + (tab === k ? " on" : "")} onClick={() => setTab(k)}>{l}</button>
-        ))}
+    <div className="side">
+      <div className="logo">
+        <div className="t">The<br />Hodgepodgery</div>
+        <div className="s"><span style={{ color: "#A9D18E" }}>Hen House &amp; Co</span><br /><span style={{ color: "#F2B8C8" }}>Timber &amp; Twine</span></div>
       </div>
+      <nav>
+        {[["pos", "🛒", "POS"], ["sales", "🧾", "Sales"], ["setup", "⚙️", "Setup"]].map(([k, i, l]) => (
+          <button key={k} className={"navbtn" + (tab === k ? " on" : "")} onClick={() => setTab(k)}><span>{i}</span><span>{l}</span></button>
+        ))}
+      </nav>
     </div>
   );
 }
@@ -411,14 +460,21 @@ function SyncBanner({ status, reload }) {
   ));
 }
 
-function ProductButton({ p, onAdd }) {
+const CAT_EMOJI = { crochet: "🧶", "wood décor": "🪵", "wood decor": "🪵" };
+function ProductCard({ p, onAdd }) {
   const out = p.trackStock && p.stock <= 0 && !p.variablePrice;
+  const low = p.trackStock && !p.variablePrice && p.stock > 0 && p.stock <= 3;
+  const b = BRANDS[p.brand];
   return (
-    <button className={`pbtn ${p.brand}${out ? " out" : ""}`} onClick={() => onAdd(p)} title={BRANDS[p.brand].name}>
-      <div className="nm">{p.emoji ? p.emoji + " " : ""}{p.name}</div>
-      <div className="meta">
-        <span className="pr">{p.variablePrice ? "Set $" : money(p.price)}{p.onSale && " 🏷️"}</span>
-        <span className="tag">{p.brand === "hh" ? "Hen House" : "T&T"}{p.trackStock && !p.variablePrice ? ` · ${p.stock}` : ""}</span>
+    <button className={"card" + (out ? " out" : "")} style={{ "--bc": b.color }} onClick={() => onAdd(p)} title={b.name}>
+      <div className="em">{p.emoji || CAT_EMOJI[p.category.toLowerCase()] || "🛍️"}</div>
+      <div className="nm">{p.name}</div>
+      <div className="pr">{p.variablePrice ? "Set price" : money(p.price)}{p.onSale && " 🏷️"}</div>
+      <div className="tags">
+        <span className="bt">{p.brand === "hh" ? "Hen House" : "Timber & Twine"}</span>
+        {p.taxable && <span className="tx">TAX INCL</span>}
+        {low && <span className="lw">LOW: {p.stock}</span>}
+        {out && <span className="lw">OUT</span>}
       </div>
     </button>
   );
@@ -536,15 +592,25 @@ function Register({ catalog, settings, toast }) {
   const [custom, setCustom] = useState(false);
   const payTypes = catalog.ttPayTypes && catalog.ttPayTypes.length ? catalog.ttPayTypes : DEFAULT_PAY;
 
-  const products = useMemo(() => [...(catalog.hhProducts || []), ...(catalog.ttProducts || [])]
-    .filter(p => brandFilter === "all" || p.brand === brandFilter)
-    .filter(p => !q || p.name.toLowerCase().includes(q.toLowerCase()) || p.category.toLowerCase().includes(q.toLowerCase())), [catalog, brandFilter, q]);
-  const byCat = useMemo(() => {
+  const [cat, setCat] = useState("All");
+  const [sort, setSort] = useState("az");
+  const allProducts = useMemo(() => [...(catalog.hhProducts || []), ...(catalog.ttProducts || [])], [catalog]);
+  // Product types from BOTH brands, merged by name (so "Crochet" is one tab holding both)
+  const cats = useMemo(() => {
     const m = {};
-    products.forEach(p => { (m[p.category] = m[p.category] || []).push(p); });
-    Object.values(m).forEach(list => list.sort((a, b) => a.brand.localeCompare(b.brand) || a.name.localeCompare(b.name)));
-    return Object.keys(m).sort().map(c => [c, m[c]]);
-  }, [products]);
+    allProducts.forEach(p => { const k = p.category.trim(); const key = k.toLowerCase(); if (!m[key]) m[key] = k; });
+    return ["All", ...Object.values(m).sort((a, b) => a.localeCompare(b))];
+  }, [allProducts]);
+  const products = useMemo(() => {
+    const ql = q.toLowerCase();
+    const list = allProducts
+      .filter(p => cat === "All" || p.category.trim().toLowerCase() === cat.toLowerCase())
+      .filter(p => brandFilter === "all" || p.brand === brandFilter)
+      .filter(p => !ql || p.name.toLowerCase().includes(ql) || p.category.toLowerCase().includes(ql));
+    const by = { az: (a, b) => a.name.localeCompare(b.name), za: (a, b) => b.name.localeCompare(a.name),
+                 pu: (a, b) => a.price - b.price || a.name.localeCompare(b.name), pd: (a, b) => b.price - a.price || a.name.localeCompare(b.name) };
+    return list.sort(by[sort]);
+  }, [allProducts, cat, brandFilter, q, sort]);
 
   const add = useCallback(p => {
     setCart(prev => {
@@ -579,35 +645,43 @@ function Register({ catalog, settings, toast }) {
   }
 
   return (
-    <div className="layout">
-      <div className="panel">
-        <h2>Products</h2>
-        <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search products or categories…" />
-        <div className="chips">
-          {[["all", "Both", "var(--ink)"], ["hh", "Hen House", BRANDS.hh.color], ["tt", "Timber & Twine", BRANDS.tt.color]].map(([k, l, c]) => (
-            <button key={k} className={"chip" + (brandFilter === k ? " on" : "")} style={brandFilter === k ? { background: c, borderColor: c } : { borderColor: c, color: c }} onClick={() => setBrandFilter(k)}>{l}</button>
-          ))}
-          <button className="chip" onClick={() => setCustom(true)}>+ Custom item</button>
+    <div className="reg">
+      <div className="prodcol">
+        <div className="cattabs">
+          {cats.map(c => <button key={c} className={"ctab" + (cat === c ? " on" : "")} onClick={() => setCat(c)}>{c}</button>)}
         </div>
-        {byCat.length === 0 && <div className="muted" style={{ marginTop: 16 }}>No products loaded yet.</div>}
-        {byCat.map(([cat, list]) => (
-          <div className="cat" key={cat}>
-            <h3>{cat}</h3>
-            <div className="grid">{list.map(p => <ProductButton key={p.brand + p.id} p={p} onAdd={add} />)}</div>
-          </div>
-        ))}
+        <div className="sortbar">
+          {[["az", "A-Z"], ["za", "Z-A"], ["pu", "Price ↑"], ["pd", "Price ↓"]].map(([k, l]) => (
+            <button key={k} className={"sbtn" + (sort === k ? " on" : "")} onClick={() => setSort(k)}>{l}</button>
+          ))}
+          <span style={{ width: 10 }} />
+          {[["all", "Both", "var(--walnut)"], ["hh", "Hen House", BRANDS.hh.color], ["tt", "Timber & Twine", BRANDS.tt.color]].map(([k, l, c]) => (
+            <button key={k} className="sbtn" style={brandFilter === k ? { background: c, borderColor: c, color: "#fff" } : { borderColor: c, color: c }} onClick={() => setBrandFilter(k)}>{l}</button>
+          ))}
+          <button className="sbtn" onClick={() => setCustom(true)}>+ Custom item</button>
+          <span className="sp" />
+          <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search…" />
+        </div>
+        <div className="pgrid">
+          {products.map(p => <ProductCard key={p.brand + p.id} p={p} onAdd={add} />)}
+          {!products.length && <div className="muted">No products here.</div>}
+        </div>
       </div>
 
-      <div className="panel" style={{ position: "sticky", top: 74 }}>
-        <h2>Cart</h2>
-        {cart.length === 0 && <div className="muted" style={{ marginBottom: 12 }}>Tap a product to start a sale. Green buttons are Hen House, pink are Timber &amp; Twine.</div>}
-        <CartGroup brand="hh" lines={cart.filter(l => l.brand === "hh")} totals={preview.hh} onQty={qty} onPrice={setPrice} />
-        <CartGroup brand="tt" lines={cart.filter(l => l.brand === "tt")} totals={preview.tt} onQty={qty} onPrice={setPrice} />
-        <div className="tot grand"><span>Total</span><span>{money(preview.customerTotal)}</span></div>
-        <div className="muted" style={{ margin: "4px 0 12px" }}>{settings.location} · final tax depends on payment type</div>
-        {preview.tt && preview.tt.fallback && <div className="muted" style={{ color: "var(--red)", marginBottom: 10 }}>Timber &amp; Twine's app has no rate for {settings.location}; using {TT_LOCATIONS[0].name}.</div>}
-        <button className="btn full" disabled={!cart.length || badPrice} onClick={() => setCheckout(true)}>Checkout</button>
-        {cart.length > 0 && <button className="btn ghost full" style={{ marginTop: 8 }} onClick={() => setCart([])}>Clear cart</button>}
+      <div className="ordercol">
+        <div className="oh">🛒 Current Order</div>
+        <div className="ob">
+          {cart.length === 0 && <div className="muted" style={{ textAlign: "center", marginTop: 30 }}>No items yet.</div>}
+          <CartGroup brand="hh" lines={cart.filter(l => l.brand === "hh")} totals={preview.hh} onQty={qty} onPrice={setPrice} />
+          <CartGroup brand="tt" lines={cart.filter(l => l.brand === "tt")} totals={preview.tt} onQty={qty} onPrice={setPrice} />
+        </div>
+        <div className="of">
+          <div className="tot grand" style={{ marginTop: 0 }}><span>Total</span><span>{money(preview.customerTotal)}</span></div>
+          <div className="muted" style={{ margin: "4px 0 10px" }}>{settings.location} · final tax depends on payment type</div>
+          {preview.tt && preview.tt.fallback && <div className="muted" style={{ color: "var(--red)", marginBottom: 10 }}>Timber &amp; Twine's app has no rate for {settings.location}; using {TT_LOCATIONS[0].name}.</div>}
+          <button className="btn full" disabled={!cart.length || badPrice} onClick={() => setCheckout(true)}>Checkout</button>
+          {cart.length > 0 && <button className="btn ghost full" style={{ marginTop: 8 }} onClick={() => setCart([])}>Clear order</button>}
+        </div>
       </div>
 
       {checkout && <CheckoutModal cart={cart} settings={settings} payTypes={payTypes} onClose={() => setCheckout(false)} onComplete={complete} />}
@@ -804,14 +878,16 @@ function App() {
   }, [catalog.hhEvents]);
 
   return (
-    <React.Fragment>
-      <Header tab={tab} setTab={setTab} />
+    <div className="shell">
+      <Sidebar tab={tab} setTab={setTab} />
+      <div className="mainarea">
       <SyncBanner status={status} reload={reload} />
       {tab === "pos" && <Register catalog={catalog} settings={settings} toast={toast} />}
       {tab === "sales" && <SalesTab settings={settings} toast={toast} />}
       {tab === "setup" && <SetupTab catalog={catalog} settings={settings} setSettings={setSettings} reload={reload} />}
+      </div>
       {toastMsg && <div className="toast">{toastMsg}</div>}
-    </React.Fragment>
+    </div>
   );
 }
 
