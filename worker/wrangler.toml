@@ -1,0 +1,7 @@
+name = "hodgepodgery-proxy"
+main = "worker.js"
+compatibility_date = "2026-08-01"
+
+[vars]
+# Replace with the URL Turso shows for your new database (turso db show hodgepodgery --url, with https://)
+TURSO_URL = "https://hodgepodgery-jengrovdahl.aws-us-east-2.turso.io"

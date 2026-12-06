@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<title>The Hodgepodgery — Joint Market POS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FAF6EE; --surface:#FFFDF9; --line:#E4D9C4; --ink:#2A241E; --soft:#75685A;
+    --hh:#2D5C1A; --hh-lt:#EAF2E4; --hh-dk:#1F4212;
+    --tt:#B8677E; --tt-lt:#F7E6EB; --tt-dk:#9A4F63;
+    --gold:#B99143; --red:#B53B2E; --red-lt:#FDECEA;
+    --r:12px; --shadow:0 2px 10px rgba(42,36,30,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body,#root{height:100%;}
+  body{font-family:'Nunito',system-ui,sans-serif;background:var(--cream);color:var(--ink);-webkit-tap-highlight-color:transparent;}
+  input,select,textarea,button{font-family:inherit;font-size:15px;}
+  input,select{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);}
+  label{display:block;font-size:12px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px;}
+  button{cursor:pointer;border:none;}
+  .hdr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;background:var(--surface);border-bottom:1.5px solid var(--line);position:sticky;top:0;z-index:20;}
+  .brandmark{font-family:'Libre Baskerville',serif;font-size:21px;line-height:1.1;}
+  .brandmark small{display:block;font-family:'Nunito';font-size:11px;font-weight:700;color:var(--soft);letter-spacing:.08em;text-transform:uppercase;}
+  .tabs{display:flex;gap:6px;}
+  .tab{padding:9px 14px;border-radius:999px;background:transparent;font-weight:800;color:var(--soft);}
+  .tab.on{background:var(--ink);color:#fff;}
+  .banner{padding:9px 18px;font-size:13.5px;text-align:center;font-weight:600;}
+  .layout{display:grid;grid-template-columns:1fr 380px;gap:16px;padding:16px;align-items:start;}
+  @media (max-width:900px){.layout{grid-template-columns:1fr;}}
+  .panel{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);}
+  .panel h2{font-family:'Libre Baskerville',serif;font-size:17px;margin-bottom:12px;}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px;}
+  .chip{padding:7px 13px;border-radius:999px;font-weight:800;font-size:13px;border:2px solid var(--line);background:#fff;color:var(--soft);}
+  .chip.on{color:#fff;}
+  .cat{margin-top:18px;}
+  .cat h3{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);margin-bottom:8px;border-bottom:1px dashed var(--line);padding-bottom:4px;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px;}
+  .pbtn{text-align:left;border-radius:11px;padding:11px 12px 10px;color:#fff;min-height:84px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 2px 0 rgba(0,0,0,.18);transition:transform .06s;}
+  .pbtn:active{transform:translateY(2px);box-shadow:none;}
+  .pbtn.hh{background:var(--hh);}
+  .pbtn.tt{background:var(--tt);}
+  .pbtn .nm{font-weight:800;font-size:14px;line-height:1.2;}
+  .pbtn .meta{display:flex;flex-wrap:wrap;gap:4px 6px;justify-content:space-between;align-items:flex-end;margin-top:6px;font-size:12px;opacity:.95;}
+  .pbtn .pr{font-size:16px;font-weight:800;}
+  .pbtn .tag{white-space:nowrap;font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;background:rgba(255,255,255,.22);padding:2px 6px;border-radius:5px;}
+  .pbtn.out{opacity:.45;}
+  .cartgrp{border-radius:10px;margin-bottom:10px;overflow:hidden;border:1.5px solid var(--line);}
+  .cartgrp .gh{padding:7px 11px;color:#fff;font-weight:800;font-size:13px;display:flex;justify-content:space-between;}
+  .cline{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 11px;border-top:1px solid var(--line);background:#fff;}
+  .cline .n{font-weight:700;font-size:14px;}
+  .cline .s{font-size:12px;color:var(--soft);}
+  .qty{width:30px;height:30px;border-radius:8px;background:var(--cream);font-weight:800;border:1.5px solid var(--line);}
+  .gsum{padding:7px 11px;font-size:12.5px;color:var(--soft);background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-between;}
+  .tot{display:flex;justify-content:space-between;padding:4px 0;font-size:14px;}
+  .tot.grand{font-size:20px;font-weight:800;border-top:2px solid var(--ink);margin-top:6px;padding-top:8px;}
+  .btn{padding:12px 16px;border-radius:11px;font-weight:800;background:var(--ink);color:#fff;}
+  .btn.full{width:100%;}
+  .btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink);}
+  .btn.hh{background:var(--hh);} .btn.tt{background:var(--tt);}
+  .btn:disabled{opacity:.4;cursor:not-allowed;}
+  .muted{color:var(--soft);font-size:13px;}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .stack>*+*{margin-top:12px;}
+  .modal-bg{position:fixed;inset:0;background:rgba(30,25,20,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:14px;}
+  .modal{background:var(--surface);border-radius:16px;padding:18px;width:100%;max-width:460px;max-height:92vh;overflow:auto;}
+  .modal h2{font-family:'Libre Baskerville',serif;font-size:18px;margin-bottom:12px;}
+  .paygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;}
+  .paybtn{padding:12px 8px;border-radius:10px;border:2px solid var(--line);background:#fff;font-weight:800;text-transform:capitalize;}
+  .paybtn.on{border-color:var(--ink);background:var(--ink);color:#fff;}
+  .who{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .who button{padding:11px;border-radius:10px;font-weight:800;border:2px solid var(--line);background:#fff;}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0;}
+  .split .b{border-radius:10px;padding:10px 12px;color:#fff;}
+  .split .b .l{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;opacity:.9;}
+  .split .b .v{font-size:20px;font-weight:800;}
+  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;z-index:60;box-shadow:var(--shadow);max-width:92vw;text-align:center;}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;}
+  th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--soft);padding:7px 6px;border-bottom:1.5px solid var(--line);}
+  td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top;}
+  .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:800;color:#fff;margin:1px 3px 1px 0;}
+  .ok{color:var(--hh);font-weight:800;} .wait{color:#A6640C;font-weight:800;}
+  .settle{border-radius:12px;padding:14px;background:var(--cream);border:1.5px dashed var(--gold);font-weight:700;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<script type="text/babel" data-presets="react">
+/* ================================================================
+   THE HODGEPODGERY — joint market POS for Hen House & Co + Timber & Twine
+   - Pulls each brand's live product catalog from its own POS backend.
+   - One cart, one customer payment. On checkout the sale is split:
+       Hen House lines  -> Hen House DB (hhc_sales, stock, FIFO lots, /sale)
+       Timber & Twine   -> Timber & Twine DB (/sale)
+   - The full combined sale is also kept in this app's own ledger
+     (on this device first, then the Hodgepodgery Turso DB).
+   - Every write is saved on the device FIRST and retried until it
+     lands, and every write is idempotent, so a dropped connection
+     can't lose or double a sale.
+   ================================================================ */
+const { useState, useEffect, useMemo, useCallback, useRef } = React;
+
+const HH_API = "https://hen-house-proxy.jengrovdahl.workers.dev";
+const TT_API = "https://timber-twine-proxy.jengrovdahl.workers.dev";
+const DEFAULT_LEDGER_API = "https://hodgepodgery-proxy.jengrovdahl.workers.dev";
+
+const BRANDS = {
+  hh: { key: "hh", name: "Hen House & Co", short: "Hen House", color: "#2D5C1A", light: "#EAF2E4" },
+  tt: { key: "tt", name: "Timber & Twine", short: "Timber & Twine", color: "#B8677E", light: "#F7E6EB" },
+};
+
+// Each brand's own tax table, copied from its POS so each brand's share is
+// taxed exactly the way its own app would tax it.
+const HH_LOCATIONS = [
+  { name: "Blooming Prairie (Steele Co.)", rate: 0.07375 }, { name: "Austin (Mower Co.)", rate: 0.07375 },
+  { name: "Owatonna (Steele Co.)", rate: 0.07375 }, { name: "Ellendale (Steele Co.)", rate: 0.07375 },
+  { name: "Mantorville (Dodge Co.)", rate: 0.07375 }, { name: "Hayfield (Dodge Co.)", rate: 0.07375 },
+  { name: "Brownsdale (Mower Co.)", rate: 0.07375 }, { name: "Dexter (Mower Co.)", rate: 0.07375 },
+  { name: "Albert Lea (Freeborn Co.)", rate: 0.06875 }, { name: "Geneva (Freeborn Co.)", rate: 0.06875 },
+  { name: "Rochester (Olmsted Co.)", rate: 0.07875 }, { name: "Faribault (Rice Co.)", rate: 0.07375 },
+  { name: "Northfield (Rice/Dakota Co.)", rate: 0.07375 }, { name: "Minneapolis (Hennepin Co.)", rate: 0.08025 },
+  { name: "St. Paul (Ramsey Co.)", rate: 0.08125 }, { name: "Other MN (State only)", rate: 0.06875 },
+];
+const TT_LOCATIONS = [
+  { name: "Blooming Prairie", rate: 0.07375 }, { name: "Austin", rate: 0.07875 }, { name: "Owatonna", rate: 0.07375 },
+  { name: "Rochester", rate: 0.08125 }, { name: "Ellendale", rate: 0.07375 }, { name: "Brownsdale", rate: 0.07375 },
+  { name: "Lansing", rate: 0.07375 }, { name: "Byron", rate: 0.07375 }, { name: "Dodge Center", rate: 0.07375 },
+  { name: "Kasson", rate: 0.07375 }, { name: "Mantorville", rate: 0.07375 },
+];
+const baseName = n => String(n).split(" (")[0].trim();
+const ALL_LOCATIONS = Array.from(new Set([...TT_LOCATIONS.map(l => l.name), ...HH_LOCATIONS.map(l => baseName(l.name))])).sort();
+function hhLoc(loc) {
+  let i = HH_LOCATIONS.findIndex(l => baseName(l.name) === loc);
+  if (i < 0) i = HH_LOCATIONS.findIndex(l => l.name.startsWith("Other MN"));
+  return { idx: i, ...HH_LOCATIONS[i] };
+}
+function ttLoc(loc) {
+  return TT_LOCATIONS.find(l => l.name === loc) || null; // null = T&T app has no rate for this town
+}
+
+const DEFAULT_PAY = [
+  { name: "cash", taxInclusive: true }, { name: "card", taxInclusive: false }, { name: "venmo", taxInclusive: true },
+];
+const HH_PAY_MAP = { cash: "Cash", card: "Card (Square)", venmo: "Venmo", paypal: "PayPal", check: "Check" };
+const hhPayName = m => HH_PAY_MAP[String(m).toLowerCase()] || "Other";
+
+// ---------- small helpers ----------
+const r2 = n => Math.round((+n || 0) * 100) / 100;
+const money = n => `$${(+n || 0).toFixed(2)}`;
+const rid = () => Math.random().toString(36).slice(2, 8);
+const localDate = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const utcSqlite = d => d.toISOString().slice(0, 19).replace("T", " ");
+function hhEffPrice(p) {
+  if (!p.salePrice) return +p.price;
+  const t = localDate();
+  if ((!p.saleStart || t >= p.saleStart) && (!p.saleEnd || t <= p.saleEnd)) return +p.salePrice;
+  return +p.price;
+}
+const LS = {
+  get(k, fb) { try { const v = localStorage.getItem("hp_" + k); return v ? JSON.parse(v) : fb; } catch (e) { return fb; } },
+  set(k, v) { try { localStorage.setItem("hp_" + k, JSON.stringify(v)); } catch (e) {} },
+};
+async function getJSON(url, opt) {
+  const r = await fetch(url, opt);
+  if (!r.ok) { const b = await r.json().catch(() => ({})); throw new Error(b.error || `HTTP ${r.status}`); }
+  return r.json();
+}
+const hhKvGet = async key => (await getJSON(`${HH_API}/kv?key=${encodeURIComponent(key)}`)).data;
+const hhKvPut = (key, data) => getJSON(`${HH_API}/kv?key=${encodeURIComponent(key)}`, {
+  method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data }),
+});
+const postJSON = (url, body) => getJSON(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+
+// ---------- totals: each brand taxed by its own app's rules ----------
+function brandTotals(cart, loc, payType) {
+  const hhLines = cart.filter(l => l.brand === "hh");
+  const ttLines = cart.filter(l => l.brand === "tt");
+  const hl = hhLoc(loc);
+  const hhSub = r2(hhLines.reduce((s, l) => s + l.price * l.qty, 0));
+  const hhTax = r2(hhLines.reduce((s, l) => s + (l.taxable ? r2(l.price * l.qty - (l.price * l.qty) / (1 + hl.rate)) : 0), 0));
+  const hh = hhLines.length ? { lines: hhLines, subtotal: hhSub, tax: hhTax, total: hhSub, rate: hl.rate, locName: hl.name, locIdx: hl.idx } : null;
+
+  let tt = null;
+  if (ttLines.length) {
+    const tl = ttLoc(loc) || TT_LOCATIONS[0];
+    const raw = ttLines.reduce((s, l) => s + l.price * l.qty, 0);
+    const inclusive = payType ? payType.taxInclusive : true;
+    let subtotal, tax, total;
+    if (inclusive) { total = raw; subtotal = raw / (1 + tl.rate); tax = total - subtotal; }
+    else { subtotal = raw; tax = raw * tl.rate; total = raw + tax; }
+    tt = { lines: ttLines, subtotal: r2(subtotal), tax: r2(tax), total: r2(total), rate: tl.rate, locName: tl.name, inclusive, fallback: !ttLoc(loc) };
+  }
+  return { hh, tt, customerTotal: r2((hh ? hh.total : 0) + (tt ? tt.total : 0)) };
+}
+
+/* ================================================================
+   SYNC ENGINE — the ledger on this device is the source of truth for
+   what still needs to go out. Runs one sale at a time.
+   ================================================================ */
+const NET = { listeners: new Set(), state: { syncing: false, lastError: null } };
+const netSet = p => { NET.state = { ...NET.state, ...p }; NET.listeners.forEach(f => f(NET.state)); };
+const ledgerLoad = () => LS.get("ledger", []);
+const ledgerSave = l => { LS.set("ledger", l); NET.listeners.forEach(f => f(NET.state)); };
+function ledgerUpdate(id, patch) {
+  const l = ledgerLoad().map(s => (s.id === id ? { ...s, ...patch, steps: { ...(s.steps || {}), ...(patch.steps || {}) } } : s));
+  ledgerSave(l);
+  return l.find(s => s.id === id);
+}
+const getSettings = () => ({ ...DEFAULT_SETTINGS, ...LS.get("settings", {}) });
+
+function hhRecord(sale) {
+  const h = sale.hh;
+  return {
+    id: sale.id + "-hh", date: sale.date, saleTime: sale.time,
+    items: h.lines.map(l => ({ id: l.id, name: l.name, price: l.basePrice ?? l.price, ep: l.price, taxable: !!l.taxable, qty: l.qty, emoji: l.emoji || "🛍️", onSale: !!l.onSale, isCustom: !!l.isCustom, cartKey: l.key })),
+    subtotal: h.subtotal, taxAmt: h.tax, discount: 0, total: h.total,
+    payMethod: hhPayName(sale.paymentMethod),
+    notes: `${sale.booth || "The Hodgepodgery"} joint booth (collected by ${sale.collectedBy})`,
+    squareTxId: null,
+    eventId: h.eventId || null, eventName: h.eventName || null, eventLocation: h.eventLocation || null,
+    locIdx: h.locIdx, taxLocation: h.locName,
+    jointSaleId: sale.id,
+  };
+}
+
+async function syncHH(sale) {
+  const steps = sale.steps || {};
+  const rec = hhRecord(sale);
+  // 1) stock
+  if (!steps.hhStock) {
+    const prods = await hhKvGet("hhc_prods");
+    if (Array.isArray(prods)) {
+      const next = prods.map(p => {
+        const q = sale.hh.lines.filter(l => !l.isCustom && l.id === p.id).reduce((s, l) => s + l.qty, 0);
+        return q ? { ...p, stock: Math.max(0, (+p.stock || 0) - q) } : p;
+      });
+      await hhKvPut("hhc_prods", next);
+    }
+    sale = ledgerUpdate(sale.id, { steps: { hhStock: true } });
+  }
+  // 2) FIFO inventory lots (keeps Hen House profit-sharing reports right)
+  if (!sale.steps.hhLots) {
+    const lots0 = await hhKvGet("hhc_inv_lots");
+    if (Array.isArray(lots0) && lots0.length) {
+      let lots = [...lots0];
+      sale.hh.lines.filter(l => !l.isCustom).forEach(item => {
+        let remaining = item.qty;
+        lots.filter(l => l.productId === item.id && l.qty > 0).sort((a, b) => String(a.dateAdded).localeCompare(String(b.dateAdded))).forEach(lot => {
+          if (remaining <= 0) return;
+          const consume = Math.min(lot.qty, remaining);
+          remaining -= consume;
+          lots = lots.map(l => (l.id === lot.id ? { ...l, qty: l.qty - consume, consumed: [...(l.consumed || []), { saleId: rec.id, salePrice: item.price, qty: consume, date: sale.date }] } : l));
+        });
+      });
+      await hhKvPut("hhc_inv_lots", lots);
+    }
+    sale = ledgerUpdate(sale.id, { steps: { hhLots: true } });
+  }
+  // 3) append to the Hen House sales list (never written unless the read succeeded)
+  if (!sale.steps.hhSales) {
+    const list = await hhKvGet("hhc_sales");
+    if (!Array.isArray(list)) throw new Error("Hen House sales list didn't load. Not writing, will retry.");
+    if (!list.some(s => s.id === rec.id)) await hhKvPut("hhc_sales", [...list, rec]);
+    sale = ledgerUpdate(sale.id, { steps: { hhSales: true } });
+  }
+  // 4) the same /sale call the Hen House app makes (idempotent on id)
+  if (!sale.steps.hhPost) {
+    await postJSON(`${HH_API}/sale`, { sale: rec });
+    sale = ledgerUpdate(sale.id, { steps: { hhPost: true } });
+  }
+  return ledgerUpdate(sale.id, { hhSynced: true });
+}
+
+async function syncTT(sale) {
+  const t = sale.tt;
+  await postJSON(`${TT_API}/sale`, {
+    id: sale.id + "-tt",
+    subtotal: t.subtotal, tax: t.tax, total: t.total,
+    paymentMethod: sale.paymentMethod, location: t.locName,
+    items: t.lines.map(l => ({ key: l.key, id: l.isCustom ? null : l.id, name: l.name, price: l.price, qty: l.qty })),
+    createdAt: sale.createdAtUtc, eventId: t.eventId || "event-none", creatorId: t.creatorId || "creator-alison",
+  });
+  return ledgerUpdate(sale.id, { ttSynced: true });
+}
+
+async function syncLedger(sale) {
+  const api = getSettings().ledgerApi;
+  if (!api) return sale;
+  const flags = `${!!sale.hhSynced}${!!sale.ttSynced}`;
+  if (sale.ledgerFlags === flags) return sale;
+  const { steps, ledgerFlags, ...clean } = sale;
+  await postJSON(`${api}/ledger`, { sale: clean });
+  return ledgerUpdate(sale.id, { ledgerFlags: flags });
+}
+
+let syncing = false;
+async function syncAll() {
+  if (syncing) return;
+  syncing = true; netSet({ syncing: true });
+  let lastError = null;
+  try {
+    for (const s0 of ledgerLoad()) {
+      let sale = s0;
+      try { if (sale.hh && !sale.hhSynced) sale = await syncHH(sale); } catch (e) { lastError = `Hen House: ${e.message}`; }
+      try { if (sale.tt && !sale.ttSynced) sale = await syncTT(sale); } catch (e) { lastError = `Timber & Twine: ${e.message}`; }
+      try { sale = await syncLedger(sale); } catch (e) { lastError = lastError || `Hodgepodgery ledger: ${e.message}`; }
+    }
+  } finally {
+    syncing = false; netSet({ syncing: false, lastError });
+  }
+}
+setInterval(syncAll, 20000);
+window.addEventListener("online", syncAll);
+
+function pendingCount(l) {
+  const s = getSettings();
+  return l.filter(x => (x.hh && !x.hhSynced) || (x.tt && !x.ttSynced) || (s.ledgerApi && x.ledgerFlags !== `${!!x.hhSynced}${!!x.ttSynced}`)).length;
+}
+
+const DEFAULT_SETTINGS = {
+  booth: "The Hodgepodgery",
+  location: "Blooming Prairie",
+  hhEventId: "", ttEventId: "event-none", ttCreatorId: "creator-alison",
+  hhOwner: "Jen", ttOwner: "Alison",
+  collectDefaults: { cash: "Jen", card: "Jen", venmo: "Jen" },
+  ledgerApi: DEFAULT_LEDGER_API,
+};
+
+/* ================================================================
+   DATA LOAD — each brand's catalog straight from its own backend,
+   cached on this device so the booth still works if it starts offline.
+   ================================================================ */
+function useCatalog() {
+  const [data, setData] = useState(() => LS.get("catalog", null));
+  const [status, setStatus] = useState({ hh: "loading", tt: "loading" });
+
+  const load = useCallback(async () => {
+    const prev = LS.get("catalog", {}) || {};
+    const next = { ...prev };
+    const st = {};
+    try {
+      const [prods, settings] = await Promise.all([hhKvGet("hhc_prods"), hhKvGet("hhc_settings").catch(() => null)]);
+      if (!Array.isArray(prods)) throw new Error("no products");
+      next.hhProducts = prods.filter(p => p.active !== false).map(p => ({
+        brand: "hh", id: p.id, name: p.name, category: p.cat || "Other", price: hhEffPrice(p), basePrice: +p.price,
+        onSale: hhEffPrice(p) < +p.price, taxable: !!p.taxable, stock: +p.stock || 0, trackStock: true, emoji: p.emoji,
+      }));
+      next.hhEvents = (settings && settings.events) || [];
+      st.hh = "live";
+    } catch (e) { st.hh = prev.hhProducts ? "cached" : "error"; }
+    try {
+      const [p, ev, cr, pt] = await Promise.all([
+        getJSON(`${TT_API}/products`), getJSON(`${TT_API}/events`).catch(() => ({ events: [] })),
+        getJSON(`${TT_API}/creators`).catch(() => ({ creators: [] })), getJSON(`${TT_API}/payment-types`).catch(() => ({ paymentTypes: [] })),
+      ]);
+      next.ttProducts = (p.products || []).map(x => ({
+        brand: "tt", id: x.id, name: x.name, category: x.category || "Other", price: x.price, stock: x.stock,
+        trackStock: x.trackStock, variablePrice: x.variablePrice,
+      }));
+      next.ttEvents = ev.events || []; next.ttCreators = cr.creators || [];
+      next.ttPayTypes = pt.paymentTypes && pt.paymentTypes.length ? pt.paymentTypes : DEFAULT_PAY;
+      st.tt = "live";
+    } catch (e) { st.tt = prev.ttProducts ? "cached" : "error"; }
+    LS.set("catalog", next); setData(next); setStatus(st);
+  }, []);
+
+  useEffect(() => { load(); }, [load]);
+  return { data: data || {}, status, reload: load };
+}
+
+/* ================================================================
+   UI
+   ================================================================ */
+function Header({ tab, setTab }) {
+  return (
+    <div className="hdr">
+      <div className="brandmark">The Hodgepodgery<small>
+        <span style={{ color: BRANDS.hh.color }}>Hen House &amp; Co</span> · <span style={{ color: BRANDS.tt.color }}>Timber &amp; Twine</span>
+      </small></div>
+      <div className="tabs">
+        {[["pos", "Register"], ["sales", "Sales"], ["setup", "Setup"]].map(([k, l]) => (
+          <button key={k} className={"tab" + (tab === k ? " on" : "")} onClick={() => setTab(k)}>{l}</button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function SyncBanner({ status, reload }) {
+  const [net, setNet] = useState(NET.state);
+  const [, force] = useState(0);
+  useEffect(() => { const f = s => { setNet(s); force(x => x + 1); }; NET.listeners.add(f); return () => NET.listeners.delete(f); }, []);
+  const pend = pendingCount(ledgerLoad());
+  const msgs = [];
+  ["hh", "tt"].forEach(b => {
+    if (status[b] === "cached") msgs.push({ bg: "#FFF4D6", c: "#7a4f0a", t: `${BRANDS[b].short} catalog offline. Using the copy saved on this device.` });
+    if (status[b] === "error") msgs.push({ bg: "var(--red-lt)", c: "var(--red)", t: `Couldn't load ${BRANDS[b].short} products. Check signal and tap reload.`, reload: true });
+  });
+  if (pend > 0) msgs.push({ bg: "#EDE4D0", c: "#5b4a1f", t: `${pend} sale${pend === 1 ? "" : "s"} saved on this device, still sending to each brand${net.syncing ? "…" : ". Will retry automatically."}${net.lastError && !net.syncing ? ` (Last error: ${net.lastError})` : ""}` });
+  return msgs.map((m, i) => (
+    <div key={i} className="banner" style={{ background: m.bg, color: m.c }}>
+      {m.t} {m.reload && <button className="btn ghost" style={{ padding: "3px 10px", marginLeft: 6 }} onClick={reload}>Reload</button>}
+    </div>
+  ));
+}
+
+function ProductButton({ p, onAdd }) {
+  const out = p.trackStock && p.stock <= 0 && !p.variablePrice;
+  return (
+    <button className={`pbtn ${p.brand}${out ? " out" : ""}`} onClick={() => onAdd(p)} title={BRANDS[p.brand].name}>
+      <div className="nm">{p.emoji ? p.emoji + " " : ""}{p.name}</div>
+      <div className="meta">
+        <span className="pr">{p.variablePrice ? "Set $" : money(p.price)}{p.onSale && " 🏷️"}</span>
+        <span className="tag">{p.brand === "hh" ? "Hen House" : "T&T"}{p.trackStock && !p.variablePrice ? ` · ${p.stock}` : ""}</span>
+      </div>
+    </button>
+  );
+}
+
+function CustomItemModal({ onClose, onAdd }) {
+  const [brand, setBrand] = useState("hh");
+  const [name, setName] = useState("");
+  const [price, setPrice] = useState("");
+  const [taxable, setTaxable] = useState(false);
+  const ok = name.trim() && +price > 0;
+  return (
+    <div className="modal-bg" onClick={onClose}><div className="modal stack" onClick={e => e.stopPropagation()}>
+      <h2>Custom item</h2>
+      <div className="who">
+        {["hh", "tt"].map(b => (
+          <button key={b} onClick={() => setBrand(b)} style={brand === b ? { background: BRANDS[b].color, color: "#fff", borderColor: BRANDS[b].color } : {}}>{BRANDS[b].short}</button>
+        ))}
+      </div>
+      <div><label>Description</label><input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Custom order, one-off piece" /></div>
+      <div><label>Price</label><input type="number" min="0" step="0.5" value={price} onChange={e => setPrice(e.target.value)} /></div>
+      {brand === "hh" && <label style={{ display: "flex", gap: 8, alignItems: "center", textTransform: "none", fontSize: 14 }}>
+        <input type="checkbox" style={{ width: 18 }} checked={taxable} onChange={e => setTaxable(e.target.checked)} /> Taxable (tax included in price)</label>}
+      <div className="row">
+        <button className="btn ghost" onClick={onClose}>Cancel</button>
+        <button className={`btn ${brand}`} disabled={!ok} onClick={() => { onAdd({ brand, id: "custom_" + rid(), name: name.trim(), price: +price, taxable, isCustom: true, emoji: "✨" }); onClose(); }}>Add to cart</button>
+      </div>
+    </div></div>
+  );
+}
+
+function CartGroup({ brand, lines, totals, onQty, onPrice }) {
+  if (!lines.length) return null;
+  const b = BRANDS[brand];
+  return (
+    <div className="cartgrp">
+      <div className="gh" style={{ background: b.color }}><span>{b.name}</span><span>{money(totals ? totals.total : 0)}</span></div>
+      {lines.map(l => (
+        <div className="cline" key={l.key}>
+          <div>
+            <div className="n">{l.name}</div>
+            {l.variablePrice ? (
+              <div style={{ display: "flex", gap: 6, alignItems: "center", marginTop: 4 }}>
+                <span className="s">$</span>
+                <input type="number" min="0" step="0.5" style={{ width: 90, padding: "5px 8px" }} value={l.price || ""} placeholder="0.00"
+                  onChange={e => onPrice(l.key, parseFloat(e.target.value))} />
+              </div>
+            ) : <div className="s">{money(l.price)} each{l.taxable ? " · tax incl." : ""}</div>}
+          </div>
+          <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+            <button className="qty" onClick={() => onQty(l.key, -1)}>−</button>
+            <b style={{ minWidth: 18, textAlign: "center" }}>{l.qty}</b>
+            <button className="qty" onClick={() => onQty(l.key, 1)}>+</button>
+          </div>
+        </div>
+      ))}
+      {totals && totals.tax > 0 && <div className="gsum"><span>Sales tax in this ({(totals.rate * 100).toFixed(3)}%)</span><span>{money(totals.tax)}</span></div>}
+    </div>
+  );
+}
+
+function CheckoutModal({ cart, settings, payTypes, onClose, onComplete }) {
+  const [method, setMethod] = useState(payTypes[0] ? payTypes[0].name : "cash");
+  const [who, setWho] = useState(settings.collectDefaults[method] || settings.hhOwner);
+  const [cash, setCash] = useState("");
+  useEffect(() => { setWho((settings.collectDefaults || {})[method] || settings.hhOwner); }, [method]);
+  const payType = payTypes.find(p => p.name === method) || { name: method, taxInclusive: true };
+  const t = brandTotals(cart, settings.location, payType);
+  const change = Math.max(0, (parseFloat(cash) || 0) - t.customerTotal);
+  return (
+    <div className="modal-bg" onClick={onClose}><div className="modal stack" onClick={e => e.stopPropagation()}>
+      <h2>Checkout</h2>
+      <div>
+        <label>Payment</label>
+        <div className="paygrid">{payTypes.map(p => (
+          <button key={p.name} className={"paybtn" + (method === p.name ? " on" : "")} onClick={() => setMethod(p.name)}>{p.name}</button>
+        ))}</div>
+      </div>
+      <div>
+        <label>Money collected by</label>
+        <div className="who">{[settings.hhOwner, settings.ttOwner].map(n => (
+          <button key={n} onClick={() => setWho(n)} style={who === n ? { background: "var(--ink)", color: "#fff", borderColor: "var(--ink)" } : {}}>{n}</button>
+        ))}</div>
+      </div>
+      <div className="split">
+        {["hh", "tt"].map(b => t[b] && (
+          <div key={b} className="b" style={{ background: BRANDS[b].color }}>
+            <div className="l">{BRANDS[b].short}</div>
+            <div className="v">{money(t[b].total)}</div>
+            <div style={{ fontSize: 12, opacity: .9 }}>tax {money(t[b].tax)}{b === "tt" && !t.tt.inclusive ? " added" : " incl."}</div>
+          </div>
+        ))}
+      </div>
+      <div className="tot grand"><span>Customer pays</span><span>{money(t.customerTotal)}</span></div>
+      {t.tt && !t.tt.inclusive && <div className="muted">Timber &amp; Twine adds tax on top for {method} (set in her app); Hen House prices include tax.</div>}
+      {method === "cash" && (
+        <div className="row">
+          <div><label>Cash received</label><input type="number" value={cash} onChange={e => setCash(e.target.value)} /></div>
+          <div><label>Change</label><div style={{ fontSize: 22, fontWeight: 800, paddingTop: 6 }}>{money(change)}</div></div>
+        </div>
+      )}
+      <div className="row">
+        <button className="btn ghost" onClick={onClose}>Back</button>
+        <button className="btn" onClick={() => onComplete({ method, payType, who, totals: t })}>Complete sale</button>
+      </div>
+    </div></div>
+  );
+}
+
+function Register({ catalog, settings, toast }) {
+  const [cart, setCart] = useState([]);
+  const [brandFilter, setBrandFilter] = useState("all");
+  const [q, setQ] = useState("");
+  const [checkout, setCheckout] = useState(false);
+  const [custom, setCustom] = useState(false);
+  const payTypes = catalog.ttPayTypes && catalog.ttPayTypes.length ? catalog.ttPayTypes : DEFAULT_PAY;
+
+  const products = useMemo(() => [...(catalog.hhProducts || []), ...(catalog.ttProducts || [])]
+    .filter(p => brandFilter === "all" || p.brand === brandFilter)
+    .filter(p => !q || p.name.toLowerCase().includes(q.toLowerCase()) || p.category.toLowerCase().includes(q.toLowerCase())), [catalog, brandFilter, q]);
+  const byCat = useMemo(() => {
+    const m = {};
+    products.forEach(p => { (m[p.category] = m[p.category] || []).push(p); });
+    Object.values(m).forEach(list => list.sort((a, b) => a.brand.localeCompare(b.brand) || a.name.localeCompare(b.name)));
+    return Object.keys(m).sort().map(c => [c, m[c]]);
+  }, [products]);
+
+  const add = useCallback(p => {
+    setCart(prev => {
+      const ex = prev.find(l => l.brand === p.brand && l.id === p.id && !p.variablePrice && !p.isCustom);
+      if (ex) return prev.map(l => (l === ex ? { ...l, qty: l.qty + 1 } : l));
+      return [...prev, { ...p, key: `${p.brand}-${p.id}-${Date.now()}`, price: p.variablePrice ? 0 : p.price, qty: 1 }];
+    });
+  }, []);
+  const qty = (key, d) => setCart(prev => prev.map(l => (l.key === key ? { ...l, qty: l.qty + d } : l)).filter(l => l.qty > 0));
+  const setPrice = (key, v) => setCart(prev => prev.map(l => (l.key === key ? { ...l, price: isNaN(v) ? 0 : Math.max(0, v) } : l)));
+
+  const preview = brandTotals(cart, settings.location, payTypes[0]);
+  const badPrice = cart.some(l => l.variablePrice && !(l.price > 0));
+
+  function complete({ method, who, totals }) {
+    const now = new Date();
+    const hhEv = (catalog.hhEvents || []).find(e => e.id === settings.hhEventId);
+    const sale = {
+      id: `hp-${Date.now()}-${rid()}`,
+      createdAt: now.toISOString(), createdAtUtc: utcSqlite(now), date: localDate(now),
+      time: now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }),
+      booth: settings.booth, location: settings.location, paymentMethod: method, collectedBy: who,
+      customerTotal: totals.customerTotal,
+      hh: totals.hh && { ...totals.hh, eventId: hhEv ? hhEv.id : null, eventName: hhEv ? hhEv.name : null, eventLocation: hhEv ? hhEv.location || null : null },
+      tt: totals.tt && { ...totals.tt, eventId: settings.ttEventId, creatorId: settings.ttCreatorId },
+      hhSynced: false, ttSynced: false, steps: {},
+    };
+    ledgerSave([sale, ...ledgerLoad()]);   // saved on this device before anything goes over the network
+    setCart([]); setCheckout(false);
+    toast(`Sale saved · ${money(sale.customerTotal)}`);
+    syncAll();
+  }
+
+  return (
+    <div className="layout">
+      <div className="panel">
+        <h2>Products</h2>
+        <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search products or categories…" />
+        <div className="chips">
+          {[["all", "Both", "var(--ink)"], ["hh", "Hen House", BRANDS.hh.color], ["tt", "Timber & Twine", BRANDS.tt.color]].map(([k, l, c]) => (
+            <button key={k} className={"chip" + (brandFilter === k ? " on" : "")} style={brandFilter === k ? { background: c, borderColor: c } : { borderColor: c, color: c }} onClick={() => setBrandFilter(k)}>{l}</button>
+          ))}
+          <button className="chip" onClick={() => setCustom(true)}>+ Custom item</button>
+        </div>
+        {byCat.length === 0 && <div className="muted" style={{ marginTop: 16 }}>No products loaded yet.</div>}
+        {byCat.map(([cat, list]) => (
+          <div className="cat" key={cat}>
+            <h3>{cat}</h3>
+            <div className="grid">{list.map(p => <ProductButton key={p.brand + p.id} p={p} onAdd={add} />)}</div>
+          </div>
+        ))}
+      </div>
+
+      <div className="panel" style={{ position: "sticky", top: 74 }}>
+        <h2>Cart</h2>
+        {cart.length === 0 && <div className="muted" style={{ marginBottom: 12 }}>Tap a product to start a sale. Green buttons are Hen House, pink are Timber &amp; Twine.</div>}
+        <CartGroup brand="hh" lines={cart.filter(l => l.brand === "hh")} totals={preview.hh} onQty={qty} onPrice={setPrice} />
+        <CartGroup brand="tt" lines={cart.filter(l => l.brand === "tt")} totals={preview.tt} onQty={qty} onPrice={setPrice} />
+        <div className="tot grand"><span>Total</span><span>{money(preview.customerTotal)}</span></div>
+        <div className="muted" style={{ margin: "4px 0 12px" }}>{settings.location} · final tax depends on payment type</div>
+        {preview.tt && preview.tt.fallback && <div className="muted" style={{ color: "var(--red)", marginBottom: 10 }}>Timber &amp; Twine's app has no rate for {settings.location}; using {TT_LOCATIONS[0].name}.</div>}
+        <button className="btn full" disabled={!cart.length || badPrice} onClick={() => setCheckout(true)}>Checkout</button>
+        {cart.length > 0 && <button className="btn ghost full" style={{ marginTop: 8 }} onClick={() => setCart([])}>Clear cart</button>}
+      </div>
+
+      {checkout && <CheckoutModal cart={cart} settings={settings} payTypes={payTypes} onClose={() => setCheckout(false)} onComplete={complete} />}
+      {custom && <CustomItemModal onClose={() => setCustom(false)} onAdd={add} />}
+    </div>
+  );
+}
+
+function SalesTab({ settings, toast }) {
+  const [, force] = useState(0);
+  useEffect(() => { const f = () => force(x => x + 1); NET.listeners.add(f); return () => NET.listeners.delete(f); }, []);
+  const [from, setFrom] = useState(localDate());
+  const [to, setTo] = useState(localDate());
+  const [verifying, setVerifying] = useState(false);
+  const all = ledgerLoad();
+  const sales = all.filter(s => s.date >= from && s.date <= to);
+
+  const sum = sales.reduce((a, s) => ({
+    hh: a.hh + (s.hh ? s.hh.total : 0), tt: a.tt + (s.tt ? s.tt.total : 0),
+    hhTax: a.hhTax + (s.hh ? s.hh.tax : 0), ttTax: a.ttTax + (s.tt ? s.tt.tax : 0), n: a.n + 1,
+  }), { hh: 0, tt: 0, hhTax: 0, ttTax: 0, n: 0 });
+
+  // Settlement: whoever collected the money holds the other brand's share.
+  let hhOwesTt = 0;
+  sales.forEach(s => {
+    if (s.collectedBy === settings.hhOwner && s.tt) hhOwesTt += s.tt.total;
+    if (s.collectedBy === settings.ttOwner && s.hh) hhOwesTt -= s.hh.total;
+  });
+  hhOwesTt = r2(hhOwesTt);
+
+  async function verify() {
+    setVerifying(true);
+    try {
+      const hhList = await hhKvGet("hhc_sales");
+      if (!Array.isArray(hhList)) throw new Error("Hen House sales didn't load");
+      const hhIds = new Set(hhList.map(s => s.id));
+      const earliest = all.reduce((m, s) => (s.createdAtUtc < m ? s.createdAtUtc : m), "9999");
+      const tt = await getJSON(`${TT_API}/sales?fromUtc=${encodeURIComponent(earliest)}`);
+      const ttIds = new Set((tt.sales || []).map(s => s.id));
+      let fixed = 0;
+      all.forEach(s => {
+        const patch = {};
+        // Only the sales-list step is re-run; stock and lots were already applied.
+        if (s.hh && s.hhSynced && !hhIds.has(s.id + "-hh")) { patch.hhSynced = false; patch.steps = { hhSales: false, hhPost: false }; }
+        if (s.tt && s.ttSynced && !ttIds.has(s.id + "-tt")) patch.ttSynced = false;
+        if (Object.keys(patch).length) { ledgerUpdate(s.id, patch); fixed++; }
+      });
+      toast(fixed ? `${fixed} sale${fixed === 1 ? " was" : "s were"} missing from a brand. Re-sending now.` : "All sales are in both brands' records ✓");
+      syncAll();
+    } catch (e) { toast("Couldn't verify: " + e.message); }
+    setVerifying(false);
+  }
+
+  function exportCsv() {
+    const rows = [["Joint sale ID", "Date", "Time", "Payment", "Collected by", "Brand", "Item", "Qty", "Unit price", "Line total", "Brand tax", "Brand total", "Customer total"]];
+    sales.forEach(s => ["hh", "tt"].forEach(b => s[b] && s[b].lines.forEach(l => rows.push([
+      s.id, s.date, s.time, s.paymentMethod, s.collectedBy, BRANDS[b].name, l.name, l.qty, l.price, r2(l.price * l.qty), s[b].tax, s[b].total, s.customerTotal,
+    ]))));
+    const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    a.download = `Hodgepodgery sales ${from} to ${to}.csv`;
+    a.click();
+  }
+
+  return (
+    <div style={{ padding: 16 }} className="stack">
+      <div className="panel">
+        <div className="row" style={{ gridTemplateColumns: "1fr 1fr auto auto", alignItems: "end" }}>
+          <div><label>From</label><input type="date" value={from} onChange={e => setFrom(e.target.value)} /></div>
+          <div><label>To</label><input type="date" value={to} onChange={e => setTo(e.target.value)} /></div>
+          <button className="btn ghost" disabled={verifying} onClick={verify}>{verifying ? "Checking…" : "Verify records"}</button>
+          <button className="btn ghost" onClick={exportCsv}>Export CSV</button>
+        </div>
+        <div className="split" style={{ marginTop: 14 }}>
+          <div className="b" style={{ background: BRANDS.hh.color }}><div className="l">Hen House sold</div><div className="v">{money(sum.hh)}</div><div style={{ fontSize: 12 }}>tax {money(sum.hhTax)}</div></div>
+          <div className="b" style={{ background: BRANDS.tt.color }}><div className="l">Timber &amp; Twine sold</div><div className="v">{money(sum.tt)}</div><div style={{ fontSize: 12 }}>tax {money(sum.ttTax)}</div></div>
+        </div>
+        <div className="muted">{sum.n} booth sale{sum.n === 1 ? "" : "s"} · {money(sum.hh + sum.tt)} total</div>
+        <div className="settle" style={{ marginTop: 12 }}>
+          {hhOwesTt === 0 ? "Settle up: you're even." :
+            hhOwesTt > 0 ? `Settle up: ${settings.hhOwner} owes ${settings.ttOwner} ${money(hhOwesTt)}` :
+            `Settle up: ${settings.ttOwner} owes ${settings.hhOwner} ${money(-hhOwesTt)}`}
+          <div className="muted" style={{ fontWeight: 600, marginTop: 4 }}>Based on who collected each payment. Card fees aren't included.</div>
+        </div>
+      </div>
+      <div className="panel" style={{ overflowX: "auto" }}>
+        <table>
+          <thead><tr><th>Time</th><th>Items</th><th>Payment</th><th>Total</th><th>Saved to</th></tr></thead>
+          <tbody>
+            {sales.map(s => (
+              <tr key={s.id}>
+                <td>{s.date === localDate() ? "" : s.date + " "}{s.time}</td>
+                <td>{["hh", "tt"].map(b => s[b] && s[b].lines.map(l => (
+                  <span key={l.key} className="pill" style={{ background: BRANDS[b].color }}>{l.qty}× {l.name}</span>
+                )))}</td>
+                <td style={{ textTransform: "capitalize" }}>{s.paymentMethod}<div className="muted">{s.collectedBy}</div></td>
+                <td><b>{money(s.customerTotal)}</b></td>
+                <td style={{ fontSize: 12.5 }}>
+                  {s.hh && <div className={s.hhSynced ? "ok" : "wait"}>{s.hhSynced ? "✓" : "…"} Hen House</div>}
+                  {s.tt && <div className={s.ttSynced ? "ok" : "wait"}>{s.ttSynced ? "✓" : "…"} Timber &amp; Twine</div>}
+                </td>
+              </tr>
+            ))}
+            {!sales.length && <tr><td colSpan="5" className="muted">No sales in this range on this device.</td></tr>}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function SetupTab({ catalog, settings, setSettings, reload }) {
+  const s = settings;
+  const set = (k, v) => setSettings({ ...s, [k]: v });
+  const payTypes = catalog.ttPayTypes && catalog.ttPayTypes.length ? catalog.ttPayTypes : DEFAULT_PAY;
+  const hl = hhLoc(s.location), tl = ttLoc(s.location);
+  return (
+    <div style={{ padding: 16, maxWidth: 720 }} className="stack">
+      <div className="panel stack">
+        <h2>Today's market</h2>
+        <div><label>Booth name</label><input value={s.booth} onChange={e => set("booth", e.target.value)} /></div>
+        <div>
+          <label>Sales tax location</label>
+          <select value={s.location} onChange={e => set("location", e.target.value)}>{ALL_LOCATIONS.map(l => <option key={l}>{l}</option>)}</select>
+          <div className="muted" style={{ marginTop: 6 }}>
+            Hen House rate: {(hl.rate * 100).toFixed(3)}% ({hl.name}) · Timber &amp; Twine rate: {tl ? (tl.rate * 100).toFixed(3) + "%" : `not in her app, using ${TT_LOCATIONS[0].name}`}
+            {tl && Math.abs(tl.rate - hl.rate) > 1e-9 && <b style={{ color: "var(--red)" }}> · The two apps have different rates for this town.</b>}
+          </div>
+        </div>
+        <div className="row">
+          <div>
+            <label style={{ color: BRANDS.hh.color }}>Hen House event</label>
+            <select value={s.hhEventId} onChange={e => set("hhEventId", e.target.value)}>
+              <option value="">No event</option>
+              {(catalog.hhEvents || []).map(e => <option key={e.id} value={e.id}>{e.name}{e.date ? ` (${e.date})` : ""}</option>)}
+            </select>
+          </div>
+          <div>
+            <label style={{ color: BRANDS.tt.color }}>Timber &amp; Twine event</label>
+            <select value={s.ttEventId} onChange={e => set("ttEventId", e.target.value)}>
+              {(catalog.ttEvents || [{ id: "event-none", name: "No event" }]).map(e => <option key={e.id} value={e.id}>{e.name}{e.eventDate ? ` (${e.eventDate})` : ""}</option>)}
+            </select>
+          </div>
+        </div>
+        <div className="muted">Create the market as an event in each app first, then pick it here, so the booth sales show up under that event in both apps.</div>
+        <div>
+          <label style={{ color: BRANDS.tt.color }}>Timber &amp; Twine maker (creator)</label>
+          <select value={s.ttCreatorId} onChange={e => set("ttCreatorId", e.target.value)}>
+            {(catalog.ttCreators || [{ id: "creator-alison", name: "Alison" }]).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+        </div>
+      </div>
+      <div className="panel stack">
+        <h2>Who collects payments</h2>
+        <div className="row">
+          <div><label>Hen House owner</label><input value={s.hhOwner} onChange={e => set("hhOwner", e.target.value)} /></div>
+          <div><label>Timber &amp; Twine owner</label><input value={s.ttOwner} onChange={e => set("ttOwner", e.target.value)} /></div>
+        </div>
+        {payTypes.map(p => (
+          <div key={p.name} className="row" style={{ alignItems: "center" }}>
+            <div style={{ textTransform: "capitalize", fontWeight: 700 }}>{p.name} usually goes to</div>
+            <select value={(s.collectDefaults || {})[p.name] || s.hhOwner} onChange={e => set("collectDefaults", { ...(s.collectDefaults || {}), [p.name]: e.target.value })}>
+              <option>{s.hhOwner}</option><option>{s.ttOwner}</option>
+            </select>
+          </div>
+        ))}
+        <div className="muted">You can still change it per sale at checkout. The Sales tab uses this to work out who owes whom.</div>
+      </div>
+      <div className="panel stack">
+        <h2>Connections</h2>
+        <div><label>Hodgepodgery ledger URL</label><input value={s.ledgerApi} onChange={e => set("ledgerApi", e.target.value.trim().replace(/\/$/, ""))} placeholder="Leave blank to keep the ledger on this device only" /></div>
+        <div className="muted">Hen House: {HH_API.replace("https://", "")}<br />Timber &amp; Twine: {TT_API.replace("https://", "")}</div>
+        <button className="btn ghost" onClick={reload}>Reload both catalogs</button>
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  const [tab, setTab] = useState("pos");
+  const [settings, setSettingsState] = useState(getSettings);
+  const setSettings = v => { setSettingsState(v); LS.set("settings", v); };
+  const { data: catalog, status, reload } = useCatalog();
+  const [toastMsg, setToastMsg] = useState(null);
+  const toast = m => { setToastMsg(m); clearTimeout(window.__t); window.__t = setTimeout(() => setToastMsg(null), 3200); };
+  useEffect(() => { syncAll(); }, []);
+  // Default the Hen House event to one dated today, if there is one.
+  useEffect(() => {
+    if (!settings.hhEventId && catalog.hhEvents) {
+      const e = catalog.hhEvents.find(x => x.date === localDate());
+      if (e) setSettings({ ...settings, hhEventId: e.id });
+    }
+  }, [catalog.hhEvents]);
+
+  return (
+    <React.Fragment>
+      <Header tab={tab} setTab={setTab} />
+      <SyncBanner status={status} reload={reload} />
+      {tab === "pos" && <Register catalog={catalog} settings={settings} toast={toast} />}
+      {tab === "sales" && <SalesTab settings={settings} toast={toast} />}
+      {tab === "setup" && <SetupTab catalog={catalog} settings={settings} setSettings={setSettings} reload={reload} />}
+      {toastMsg && <div className="toast">{toastMsg}</div>}
+    </React.Fragment>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
